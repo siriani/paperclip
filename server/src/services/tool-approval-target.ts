@@ -38,7 +38,7 @@ export function approvalGrantTenantIdentity(value: unknown, connectionOAuth: unk
   const tenant: Record<string, unknown> = { ...record(value), oauth: oauthGrantApprovalIdentity(record(value)?.oauth, connectionOAuth) };
   const github = record(tenant.github);
   if (github) {
-    const { lastAccessRefreshAt, bindingSync, continuityRetry, lastWebhookAt, webhookHealth, ...identity } = github;
+    const { accessRevision, lastAccessRefreshAt, bindingSync, continuityRetry, lastWebhookAt, webhookHealth, ...identity } = github;
     tenant.github = identity;
   }
   return tenant;
