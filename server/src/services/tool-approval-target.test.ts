@@ -102,4 +102,13 @@ describe("durable tool approval target", () => {
       ...tenant.github, lastAccessRefreshAt: "new", bindingSync: { status: "complete" }, lastWebhookAt: "new", webhookHealth: "healthy" } }, {}));
     expect(approvalGrantTenantIdentity(tenant, {})).not.toEqual(approvalGrantTenantIdentity({ github: { ...tenant.github, installationId: 789 } }, {}));
   });
+
+  it("ignores the random GitHub access revision but not a changed repository list", () => {
+    const tenant = { github: { accessRevision: "a", lastAccessRefreshAt: "old", installationIds: ["1"], repositories: ["o/r"] } };
+    const refreshed = { github: { ...tenant.github, accessRevision: "b", lastAccessRefreshAt: "new" } };
+    expect(approvalGrantTenantIdentity(tenant, {})).toEqual(approvalGrantTenantIdentity(refreshed, {}));
+    for (const changed of [{ installationIds: ["2"] }, { repositories: ["o/other"] }]) {
+      expect(approvalGrantTenantIdentity(tenant, {})).not.toEqual(approvalGrantTenantIdentity({ github: { ...refreshed.github, ...changed } }, {}));
+    }
+  });
 });
